@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a1f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="GAME STATIONS - restore the Arcade World. Explore Arcade Plaza, play ten arcade challenges, collect four Power Cores and win the final platformer.">
+  <title>GAME STATIONS</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230b0a1f'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%23ffd23f'/%3E%3Crect x='9' y='6' width='2' height='2' fill='%230b0a1f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <main id="app">
+
+    <!-- ================= MAIN MENU ================= -->
+    <section id="screen-menu" class="screen active" aria-label="Main menu">
+      <div class="menu-inner">
+        <header class="logo">
+          <div class="logo-top">GAME</div>
+          <div class="logo-bottom">STATIONS</div>
+          <canvas id="banner" width="480" height="64" aria-hidden="true"></canvas>
+          <p class="tagline">The Arcade Core has lost its power. Collect four Power Cores and restore the Arcade World!</p>
+        </header>
+
+        <nav class="menu-buttons" aria-label="Menu">
+          <button id="btn-continue" class="btn primary big" type="button">CONTINUE</button>
+          <button id="btn-start" class="btn big" type="button">START ADVENTURE</button>
+          <button id="btn-finale" class="btn big" type="button" hidden>🏆 VIEW FINALE</button>
+          <div class="menu-row">
+            <button id="btn-howto" class="btn small" type="button">? HOW TO PLAY</button>
+            <button class="btn small" type="button" data-mute>🔊 SOUND</button>
+            <button class="btn small" type="button" data-fs hidden>⛶ FULLSCREEN</button>
+          </div>
+        </nav>
+
+        <section class="progress-section" aria-labelledby="progress-title">
+          <h2 id="progress-title" class="section-title">YOUR ADVENTURE</h2>
+          <div class="progress-summary">
+            <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="menu-bar"><div class="bar-fill" id="menu-bar-fill"></div></div>
+            <div class="progress-text"><span id="menu-count">0 / 10 CHALLENGES</span><span id="menu-pct">0%</span></div>
+            <div class="menu-chips" id="menu-chips"></div>
+            <div class="next-up" id="menu-next"></div>
+          </div>
+          <div class="journey" id="journey"></div>
+          <div class="restart-row">
+            <button id="btn-restart" class="btn small danger" type="button">↺ RESTART ADVENTURE</button>
+          </div>
+        </section>
+
+        <footer class="menu-foot">Losing a game only restarts that game. Stars are optional: you only need to win to move on.</footer>
+      </div>
+    </section>
+
+    <!-- ================= STORY INTRO ================= -->
+    <section id="screen-story" class="screen" aria-label="Story">
+      <div class="story-card">
+        <div class="story-art" id="story-art" aria-hidden="true">🌑</div>
+        <p class="story-text" id="story-text"></p>
+        <div class="story-dots" id="story-dots" aria-hidden="true"></div>
+        <div class="panel-buttons">
+          <button id="story-next" class="btn primary big" type="button">NEXT ▶</button>
+          <button id="story-skip" class="btn small" type="button">SKIP</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GAME / ARCADE PLAZA ================= -->
+    <section id="screen-game" class="screen" aria-label="Game" data-pad="none" data-kind="game">
+      <header class="game-top">
+        <button id="btn-back" class="btn small" type="button">◀ MENU</button>
+        <div class="game-title">
+          <div class="gt-line"><span id="gt-stage">ARCADE PLAZA</span><span id="gt-practice" class="tag" hidden>PRACTICE</span></div>
+          <div id="gt-name" class="gt-name"></div>
+        </div>
+        <div class="gt-tools">
+          <button class="btn small icon" type="button" data-fs hidden aria-label="Fullscreen">⛶</button>
+          <button class="btn small icon" type="button" data-mute aria-label="Toggle sound">🔊</button>
+        </div>
+        <div class="seg-bar" id="seg-bar" aria-hidden="true"></div>
+      </header>
+
+      <div id="rotate-tip" class="rotate-tip" hidden>
+        <span>💡 Tip: turn your phone sideways for a bigger view</span>
+        <button type="button" id="rotate-x" aria-label="Dismiss tip">✕</button>
+      </div>
+
+      <div id="game-root"></div>
+
+      <div class="touchpad" id="touchpad" aria-label="Touch controls">
+        <div class="pad pad-dpad">
+          <button type="button" data-act="up" aria-label="Up">▲</button>
+          <button type="button" data-act="left" aria-label="Left">◀</button>
+          <button type="button" data-act="down" aria-label="Down">▼</button>
+          <button type="button" data-act="right" aria-label="Right">▶</button>
+        </div>
+        <button type="button" class="pad-enter" data-act="interact" aria-label="Enter portal">ENTER</button>
+        <div class="pad pad-plat">
+          <div class="pad-lr">
+            <button type="button" data-act="left" aria-label="Run left">◀</button>
+            <button type="button" data-act="right" aria-label="Run right">▶</button>
+          </div>
+          <button type="button" class="pad-jump" data-act="jump" aria-label="Jump">JUMP</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RESULT (stars, cores, unlocks) ================= -->
+    <section id="screen-result" class="screen" aria-live="polite" aria-label="Challenge result">
+      <div class="rays" aria-hidden="true"></div>
+      <div class="result-card">
+        <div id="rs-kicker" class="ul-kicker">CHALLENGE CLEARED!</div>
+        <div id="rs-icon" class="ul-icon">❌</div>
+        <div id="rs-name" class="ul-name">Tic Tac Toe</div>
+        <div class="rs-stars" id="rs-stars" aria-hidden="true">
+          <span class="rs-star">★</span><span class="rs-star">★</span><span class="rs-star">★</span>
+        </div>
+        <div id="rs-label" class="rs-label"></div>
+        <div id="rs-summary" class="rs-summary"></div>
+        <div id="rs-reward" class="rs-reward"></div>
+        <div class="bar small-bar"><div class="bar-fill" id="rs-bar"></div></div>
+        <div id="rs-count" class="progress-text center"></div>
+        <div class="panel-buttons">
+          <button id="rs-go" class="btn primary big" type="button">BACK TO ARCADE PLAZA ▶</button>
+          <button id="rs-again" class="btn" type="button">↺ PLAY AGAIN</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FINAL VICTORY ================= -->
+    <section id="screen-victory" class="screen" aria-label="Final victory">
+      <canvas id="fireworks" aria-hidden="true"></canvas>
+      <div class="victory-card">
+        <div class="core-ring" id="core-ring" aria-hidden="true"></div>
+        <div class="v-kicker">MISSION COMPLETE</div>
+        <h1 class="v-title" id="v-title">ARCADE WORLD RESTORED –<br>FINAL VICTORY!</h1>
+        <p class="v-rank" id="v-rank">ARCADE CHAMPION</p>
+        <p class="v-text" id="v-text"></p>
+        <div class="v-stats" id="v-stats"></div>
+        <ul class="v-list" id="v-list"></ul>
+        <div class="panel-buttons">
+          <button id="v-map" class="btn primary big" type="button">🗺 WORLD MAP</button>
+          <button id="v-menu" class="btn" type="button">MENU</button>
+          <button id="v-again" class="btn danger" type="button">↺ NEW ADVENTURE</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="wipe" class="wipe" aria-hidden="true"></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <noscript><div class="noscript">GAME STATIONS needs JavaScript. Please enable it and reload.</div></noscript>
+
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/campaign.js"></script>
+  <script src="js/games/maze-levels.js"></script>
+  <script src="js/games/maze.js"></script>
+  <script src="js/games/tictactoe.js"></script>
+  <script src="js/games/guess.js"></script>
+  <script src="js/games/rps.js"></script>
+  <script src="js/games/pong.js"></script>
+  <script src="js/games/memory.js"></script>
+  <script src="js/games/simon.js"></script>
+  <script src="js/games/whackamole.js"></script>
+  <script src="js/games/reaction.js"></script>
+  <script src="js/games/platformer.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
